@@ -462,6 +462,8 @@ impl cosmic::Application for AppModel {
         let initial_mode = config.default_mode;
         let initial_aspect_ratio = config.photo_aspect_ratio;
         let initial_preview_fit = config.preview_fit_to_view;
+        let initial_selected_filter = config.selected_filter;
+        let initial_photo_timer_setting = config.photo_timer_setting;
         let virtual_camera_enabled = config.virtual_camera_enabled;
         let mut config_persistence = config_persistence::ConfigPersistence::default();
         config_persistence.prepare(&config);
@@ -539,8 +541,10 @@ impl cosmic::Application for AppModel {
             burst_mode: BurstModeState::default(),
             auto_detected_frame_count: 1, // Start with 1 (no HDR+) until first brightness evaluation
             hdr_override_disabled: false,
-            selected_filter: FilterType::default(),
-            recording_filter_code: std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0)),
+            selected_filter: initial_selected_filter,
+            recording_filter_code: std::sync::Arc::new(std::sync::atomic::AtomicU32::new(
+                initial_selected_filter.gpu_filter_code(),
+            )),
             flash: state::FlashState {
                 enabled: false,
                 active: false,
@@ -560,7 +564,7 @@ impl cosmic::Application for AppModel {
                 },
                 error_popup: None,
             },
-            photo_timer_setting: PhotoTimerSetting::default(),
+            photo_timer_setting: initial_photo_timer_setting,
             photo_timer_countdown: None,
             photo_timer_tick_start: None,
             photo_aspect_ratio: initial_aspect_ratio,
