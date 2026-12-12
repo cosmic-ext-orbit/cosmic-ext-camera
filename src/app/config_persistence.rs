@@ -39,6 +39,9 @@ macro_rules! preference_fields {
             haptic_feedback,
             photo_aspect_ratio,
             preview_fit_to_view,
+            selected_filter,
+            photo_timer_setting,
+            remember_filter_and_timer,
             key_bindings
         );
     };
@@ -385,6 +388,28 @@ mod tests {
         persistence.save(&fixture.store, &config);
         persistence.finish().await.unwrap();
         assert_eq!(Config::get_entry(&fixture.store).unwrap(), config);
+    }
+
+    #[tokio::test]
+    async fn filter_and_timer_setting_persist_across_reload() {
+        // Regression test for #812: selected_filter and photo_timer_setting
+        // used to live only on AppModel, never reaching this worker at all.
+        let fixture = Fixture::new();
+        let mut persistence = ConfigPersistence::default();
+        persistence.prepare(&Config::default());
+        let config = Config {
+            selected_filter: crate::app::FilterType::Mono,
+            photo_timer_setting: crate::app::PhotoTimerSetting::Sec5,
+            ..Default::default()
+        };
+        persistence.save(&fixture.store, &config);
+        persistence.finish().await.unwrap();
+        let reloaded = Config::get_entry(&fixture.store).unwrap();
+        assert_eq!(reloaded.selected_filter, crate::app::FilterType::Mono);
+        assert_eq!(
+            reloaded.photo_timer_setting,
+            crate::app::PhotoTimerSetting::Sec5
+        );
     }
 
     #[tokio::test]

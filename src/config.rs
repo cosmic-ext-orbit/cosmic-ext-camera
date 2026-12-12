@@ -490,6 +490,19 @@ pub struct Config {
     pub photo_aspect_ratio: crate::app::PhotoAspectRatio,
     /// Show entire frame (Contain) instead of filling the window (Cover)
     pub preview_fit_to_view: bool,
+    /// Last selected preview/capture filter. Only meaningful when
+    /// `remember_filter_and_timer` is enabled; otherwise always default.
+    #[serde(default)]
+    pub selected_filter: crate::app::FilterType,
+    /// Self-timer duration for photo capture. Only meaningful when
+    /// `remember_filter_and_timer` is enabled; otherwise always default.
+    #[serde(default)]
+    pub photo_timer_setting: crate::app::PhotoTimerSetting,
+    /// Keep the selected filter and self-timer across restarts instead of
+    /// resetting them to defaults on every launch. Off by default: these are
+    /// most often one-time choices for a specific situation.
+    #[serde(default)]
+    pub remember_filter_and_timer: bool,
     /// User-rebound keyboard shortcuts. Only contains user overrides;
     /// the full default set is computed at runtime.
     /// An empty SerializedKeyBind means the action is intentionally unbound.
@@ -532,6 +545,9 @@ impl Default for Config {
             haptic_feedback: true,  // Enable haptic feedback by default
             photo_aspect_ratio: crate::app::PhotoAspectRatio::default(),
             preview_fit_to_view: false,
+            selected_filter: crate::app::FilterType::default(),
+            photo_timer_setting: crate::app::PhotoTimerSetting::default(),
+            remember_filter_and_timer: false,
             key_bindings: std::collections::HashMap::new(),
         }
     }

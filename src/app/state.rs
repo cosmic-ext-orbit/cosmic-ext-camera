@@ -1152,7 +1152,7 @@ pub enum VideoPlaybackCommand {
 }
 
 /// Photo timer settings
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub enum PhotoTimerSetting {
     /// No timer (immediate capture)
     #[default]
@@ -1300,7 +1300,7 @@ impl PhotoAspectRatio {
 }
 
 /// Filter types for camera preview
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub enum FilterType {
     /// No filter applied (displays as "ORIGINAL")
     #[default]
