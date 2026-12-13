@@ -334,3 +334,5 @@ shutdown-pending-saves =
        *[other] { $count } 项照片/视频代保存
     }
 no-camera-available = 无可用的摄像头
+toggle-flash-on = 开启闪光灯
+toggle-flash-off = 关闭闪光灯
