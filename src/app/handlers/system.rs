@@ -141,6 +141,10 @@ impl AppModel {
         filter: FilterType,
     ) -> Task<cosmic::Action<Message>> {
         self.selected_filter = filter;
+        if self.config.remember_filter_and_timer {
+            self.config.selected_filter = filter;
+            self.persist_config_async();
+        }
         // Update the shared atomic so the recording pusher picks up the change
         self.recording_filter_code.store(
             filter.gpu_filter_code(),
@@ -519,10 +523,11 @@ impl AppModel {
         self.persist_config_async();
 
         // Reset UI state that shadows config values
-        // The photo timer is session state too. Cancel any running countdown so
-        // its already-queued tick cannot trigger a capture after resetting.
+        // The photo timer is persisted, but its countdown is runtime-only.
+        // Cancel any running countdown so its already-queued tick cannot
+        // trigger a capture after resetting.
         let _ = self.handle_abort_photo_timer();
-        self.photo_timer_setting = Default::default();
+        self.photo_timer_setting = self.config.photo_timer_setting;
         // Flash is session state rather than a Config field. Turn off the LEDs
         // before clearing its UI state, retaining hardware discovery/permissions.
         self.turn_off_flash_hardware();
@@ -530,12 +535,13 @@ impl AppModel {
         self.flash.active = false;
         self.flash.error_popup = None;
         self.toggle_feedback = None;
-        // The photo timer is session state too. Cancel any running countdown so
-        // its already-queued tick cannot trigger a capture after resetting.
+        // The photo timer is persisted, but its countdown is runtime-only.
+        // Cancel any running countdown so its already-queued tick cannot
+        // trigger a capture after resetting.
         let _ = self.handle_abort_photo_timer();
-        self.photo_timer_setting = Default::default();
+        self.photo_timer_setting = self.config.photo_timer_setting;
         self.current_video_encoder_index = 0;
-        self.selected_filter = FilterType::default();
+        self.selected_filter = self.config.selected_filter;
         self.recording_filter_code.store(
             self.selected_filter.gpu_filter_code(),
             std::sync::atomic::Ordering::Relaxed,
@@ -1459,6 +1465,57 @@ mod tests {
                 .demosaic_method,
             DemosaicMethod::Bilinear
         );
+        drop(app);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn remember_filter_and_timer_gates_filter_and_timer_persistence() {
+        // Regression test for the compromise reached on #812/#813: the
+        // maintainer wants fresh defaults on launch by default, so filter
+        // and timer only persist once the user opts in.
+        use crate::app::state::{AppModel, FilterType, Message, PhotoTimerSetting};
+        use crate::config::Config;
+        use cosmic::cosmic_config::{Config as Store, CosmicConfigEntry};
+        gstreamer::init().unwrap();
+        let root = std::env::temp_dir().join(format!(
+            "camera-remember-filter-timer-{}",
+            uuid::Uuid::new_v4()
+        ));
+        let store =
+            Store::with_custom_path("camera-remember-test", Config::VERSION, root.clone())
+                .unwrap();
+        let mut app = AppModel {
+            config_handler: Some(store),
+            ..AppModel::default()
+        };
+
+        // Off by default: selecting a filter/timer updates the UI mirror but
+        // never reaches Config, so nothing is written to disk.
+        drop(app.update(Message::SelectFilter(FilterType::Mono)));
+        drop(app.update(Message::CyclePhotoTimer));
+        app.config_persistence.flush();
+        assert_eq!(app.selected_filter, FilterType::Mono);
+        assert_eq!(app.photo_timer_setting, PhotoTimerSetting::Sec3);
+        assert_eq!(
+            Config::get_entry(app.config_handler.as_ref().unwrap())
+                .unwrap()
+                .selected_filter,
+            FilterType::default()
+        );
+
+        // remember_filter_and_timer is config-file only (no UI toggle), so
+        // simulate the user having set it by hand and relaunched: the app
+        // would load it straight into self.config at startup.
+        app.config.remember_filter_and_timer = true;
+        drop(app.update(Message::SelectFilter(FilterType::Sepia)));
+        drop(app.update(Message::CyclePhotoTimer));
+        app.config_persistence.flush();
+        let saved = Config::get_entry(app.config_handler.as_ref().unwrap()).unwrap();
+        assert!(saved.remember_filter_and_timer);
+        assert_eq!(saved.selected_filter, FilterType::Sepia);
+        assert_eq!(saved.photo_timer_setting, PhotoTimerSetting::Sec5);
+
         drop(app);
         std::fs::remove_dir_all(root).unwrap();
     }

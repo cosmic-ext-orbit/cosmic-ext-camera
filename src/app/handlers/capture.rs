@@ -1227,6 +1227,10 @@ impl AppModel {
 
     pub(crate) fn handle_cycle_photo_timer(&mut self) -> Task<cosmic::Action<Message>> {
         self.photo_timer_setting = self.photo_timer_setting.next();
+        if self.config.remember_filter_and_timer {
+            self.config.photo_timer_setting = self.photo_timer_setting;
+            self.persist_config_async();
+        }
         info!(
             timer = ?self.photo_timer_setting,
             "Photo timer setting changed"

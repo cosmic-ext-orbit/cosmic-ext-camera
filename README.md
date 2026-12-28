@@ -78,6 +78,20 @@ just build-release
 sudo just install
 ```
 
+## Configuration
+
+Most settings are available through the Settings UI. A few niche ones are
+config-only, to keep the UI uncluttered:
+
+- `remember_filter_and_timer` (default: `false`) — when `true`, the selected
+  filter and self-timer duration persist across restarts instead of
+  resetting to defaults on every launch.
+
+To set one, close Camera, then edit (or create) the corresponding file at
+`~/.config/cosmic/io.github.cosmic_utils.camera/v21/<key>` — the Flatpak
+build uses this same path too (`xdg-config/cosmic` is exposed read/write to
+the sandbox) — containing the RON-encoded value, e.g. `true`.
+
 ## CLI Usage
 
 Camera supports several command-line modes for headless operation:
