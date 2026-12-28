@@ -2465,12 +2465,14 @@ mod bar_insets_tests {
     }
 
     fn layout_models() -> Vec<AppModel> {
-        use crate::config::ControlsPosition::{Bottom, Left, Right};
+        use crate::config::ControlsPosition::{Dynamic, Bottom, Left, Right};
         use DisplayOrientation::*;
         [
+            (Dynamic, Rotate0),
+            (Dynamic, Rotate180),
+            (Dynamic, Rotate90),
+            (Dynamic, Rotate270),
             (Bottom, Rotate0),
-            (Bottom, Rotate180),
-            (Bottom, Rotate90),
             (Bottom, Rotate270),
             (Left, Rotate0),
             (Right, Rotate0),

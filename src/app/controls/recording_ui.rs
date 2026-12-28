@@ -300,14 +300,19 @@ mod tests {
     #[test]
     fn recording_indicator_follows_the_effective_side_layout() {
         assert_eq!(
-            model(ControlsPosition::Bottom, DisplayOrientation::Rotate0)
+            model(ControlsPosition::Dynamic, DisplayOrientation::Rotate0)
                 .recording_indicator_quarter(),
             Quarter::None
         );
         assert_eq!(
-            model(ControlsPosition::Bottom, DisplayOrientation::Rotate270)
+            model(ControlsPosition::Dynamic, DisplayOrientation::Rotate270)
                 .recording_indicator_quarter(),
             Quarter::Ccw90
+        );
+        assert_eq!(
+            model(ControlsPosition::Bottom, DisplayOrientation::Rotate270)
+                .recording_indicator_quarter(),
+            Quarter::None
         );
         assert_eq!(
             model(ControlsPosition::Left, DisplayOrientation::Rotate0)

@@ -8,20 +8,21 @@ use std::collections::HashMap;
 
 /// Preferred location of the capture-controls panel.
 ///
-/// `Bottom` keeps the existing orientation-aware behavior: the panel follows
-/// the physical bottom edge reported by the compositor. `Left` and `Right`
-/// are explicit window-edge overrides for desktops and devices without useful
-/// orientation data.
+/// `Dynamic` keeps the orientation-aware behavior: the panel follows the
+/// physical bottom edge reported by the compositor. `Bottom`, `Left` and
+/// `Right` are explicit window-edge overrides for desktops and devices
+/// without useful orientation data.
 #[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
 pub enum ControlsPosition {
     #[default]
+    Dynamic,
     Bottom,
     Left,
     Right,
 }
 
 impl ControlsPosition {
-    pub const ALL: [Self; 3] = [Self::Bottom, Self::Left, Self::Right];
+    pub const ALL: [Self; 4] = [Self::Dynamic, Self::Bottom, Self::Left, Self::Right];
 }
 
 /// Photo output format preference
@@ -567,12 +568,12 @@ mod tests {
     }
 
     #[test]
-    fn controls_position_defaults_to_bottom() {
+    fn controls_position_defaults_to_dynamic() {
         assert_eq!(
             Config::default().controls_position,
-            ControlsPosition::Bottom
+            ControlsPosition::Dynamic
         );
-        assert_eq!(ControlsPosition::ALL[0], ControlsPosition::Bottom);
+        assert_eq!(ControlsPosition::ALL[0], ControlsPosition::Dynamic);
     }
 
     /// Off-COSMIC there is no frosting flag to follow, so `System` would mean
