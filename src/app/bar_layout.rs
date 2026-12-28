@@ -94,12 +94,17 @@ pub fn bar_layout(o: DisplayOrientation) -> BarLayout {
 
 /// Resolve bar placement from compositor orientation and user preference.
 ///
-/// Bottom preserves automatic orientation. Explicit side positions override
-/// layout only; preview and capture rotation continue to consume the real
-/// [`DisplayOrientation`] directly.
+/// Dynamic preserves automatic orientation. Explicit positions (Bottom, Left,
+/// Right) override layout only; preview and capture rotation continue to
+/// consume the real [`DisplayOrientation`] directly.
 pub fn effective_bar_layout(o: DisplayOrientation, position: ControlsPosition) -> BarLayout {
     match position {
-        ControlsPosition::Bottom => bar_layout(o),
+        ControlsPosition::Dynamic => bar_layout(o),
+        ControlsPosition::Bottom => BarLayout {
+            top_bar: Edge::Top,
+            bottom_bar: Edge::Bottom,
+            quarter: Quarter::None,
+        },
         ControlsPosition::Left => BarLayout {
             top_bar: Edge::Right,
             bottom_bar: Edge::Left,
@@ -235,14 +240,14 @@ mod tests {
     use super::*;
 
     #[test]
-    fn bottom_position_preserves_compositor_orientation() {
+    fn dynamic_position_preserves_compositor_orientation() {
         let portrait = effective_bar_layout(
             DisplayOrientation::Rotate0,
-            crate::config::ControlsPosition::Bottom,
+            crate::config::ControlsPosition::Dynamic,
         );
         let rotated = effective_bar_layout(
             DisplayOrientation::Rotate270,
-            crate::config::ControlsPosition::Bottom,
+            crate::config::ControlsPosition::Dynamic,
         );
 
         assert_eq!(portrait.bottom_bar, Edge::Bottom);
@@ -252,7 +257,11 @@ mod tests {
     }
 
     #[test]
-    fn manual_side_positions_override_layout_only() {
+    fn manual_positions_override_layout_only() {
+        let bottom = effective_bar_layout(
+            DisplayOrientation::Rotate270,
+            crate::config::ControlsPosition::Bottom,
+        );
         let left = effective_bar_layout(
             DisplayOrientation::Rotate0,
             crate::config::ControlsPosition::Left,
@@ -261,6 +270,10 @@ mod tests {
             DisplayOrientation::Rotate0,
             crate::config::ControlsPosition::Right,
         );
+
+        assert_eq!(bottom.bottom_bar, Edge::Bottom);
+        assert_eq!(bottom.top_bar, Edge::Top);
+        assert_eq!(bottom.quarter, Quarter::None);
 
         assert_eq!(left.bottom_bar, Edge::Left);
         assert_eq!(left.top_bar, Edge::Right);

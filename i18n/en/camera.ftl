@@ -136,7 +136,8 @@ settings-overlay = Overlay
 # Dropdown label for the light or dark theme choice.
 settings-theme = Theme
 settings-controls-position = Controls position
-settings-controls-position-description = Place the capture controls at the bottom, left, or right edge. Left and right also move the title bar to the opposite edge without rotating the camera preview.
+settings-controls-position-description = Place the capture controls dynamically based on orientation, or pin them to the bottom, left, or right edge. Left and right also move the title bar to the opposite edge without rotating the camera preview.
+controls-position-dynamic = Dynamic
 controls-position-bottom = Bottom
 controls-position-left = Left
 controls-position-right = Right

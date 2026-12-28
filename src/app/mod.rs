@@ -623,6 +623,7 @@ impl cosmic::Application for AppModel {
                 })
                 .collect(),
             controls_position_dropdown_options: vec![
+                fl!("controls-position-dynamic"),
                 fl!("controls-position-bottom"),
                 fl!("controls-position-left"),
                 fl!("controls-position-right"),
