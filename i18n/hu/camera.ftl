@@ -43,7 +43,7 @@ settings-video = Videó
 settings-device = Eszköz
 settings-microphone = Mikrofon
 settings-record-audio = Hang rögzítése
-settings-audio-encoder = Hangkódoló
+settings-audio-encoder = Videó hangkódoló
 settings-mic-level = Mikrofonszint
 settings-mic-level-initializing = Inicializálás…
 settings-encoder = Kódoló
@@ -299,3 +299,39 @@ settings-controls-position-description = A rögzítési vezérlőket az alsó, b
 controls-position-bottom = Alul
 controls-position-left = Balra
 controls-position-right = Jobbra
+toggle-flash-on = Vaku be
+toggle-flash-off = Vaku ki
+toggle-motion-on = Mozgóképfelvétel be
+toggle-motion-off = Mozgóképfelvétel ki
+toggle-hdr-on = HDR be
+toggle-hdr-off = HDR ki
+recording-error-title = A videókódoló meghibásodott
+recording-error-automatic = Automatikus videókódoló
+recording-error-body =
+    A(z) „{ $encoder }” videókódoló leállt vagy nem válaszol.
+
+    Indítsd újra az eszközt. Újraindítás után a következő felvétel előtt válassz másik videókódolót a Beállítások > Videó menüpontban.
+
+    Hardveres kódolók esetén valószínűleg a Linux kernel vagy az eszközillesztő hibája okozza a problémát. Kérjük, jelentsd a hibát az eszköz karbantartóinak, és add meg a kódoló nevét és a hiba részleteit.
+
+    A felvétel hiányos lehet.
+
+    Hiba: { $error }
+recording-error-dismiss = Eltüntetés
+shutdown-pending-saves =
+    { $count ->
+        [0] A leállítás befejezése
+        [one] 1 függőben lévő fotó- vagy videómentés
+       *[other] { $count } függőben lévő fotó- vagy videómentés
+    }
+settings-motion-photo = Mozgó fotó
+settings-motion-photo-description = A kiválasztott videókódolóval folyamatosan rövid videót tárol a memóriában. JPEG- és AVIF-fotók készítésekor a exponálás előtti és utáni 1,25 másodpercet is elmenti. PNG és DNG formátum esetén nem érhető el; a formátumváltás megőrzi ezt a beállítást.
+settings-audio-encoder-description = Csak videofelvételekre vonatkozik. A Mozgó fotó mindig AAC-kódolást használ az Android Motion Photo specifikációjának megfelelően.
+no-camera-available = Nem érhető el kamera
+settings-demosaicing = Színrekonstrukció
+settings-demosaicing-description = A RAW-fotók színeinek rekonstruálásához használt algoritmus
+insights-v4l2-in-backend = Elérhető ebben: { $backend }
+insights-v4l2-active-in-backend = Aktív ebben: { $backend }
+insights-v4l2-not-in-backend = Nem érhető el ebben: { $backend }
+insights-frame-copy-time = Képkockapuffer másolási ideje
+insights-preview-delivery-drops = Előnézeti képkockakiesések
